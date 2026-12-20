@@ -4,23 +4,40 @@
 
 [Quick start](#quick-start) · [Experiments](docs/reproduction.md) · [한국어 가이드](docs/experiments.ko.md) · [Results](tables/primary.csv) · [Paper draft](paper/draft.md)
 
-![Paired perplexity changes on GPT-2 and OPT and cross-sample sensitivity correlations on three models](figures/overview.png)
+## Results
 
-## Findings so far
+**Adding cosine similarity to KL sensitivity lowered perplexity on two of five models** when half of the MLP output projections were assigned INT3. OPT and Qwen improved over KL alone. Both still had higher perplexity than uniform INT4. The packed files were 2.04–2.76% smaller than INT4 under the same allocation budget. [File sizes](docs/validation.md)
 
-At the same storage budget, adding cosine similarity to the KL ranking helped OPT-125M and hurt GPT-2. Neither policy recovered the uniform INT4 perplexity on both models. **The benefit of similarity depends on the model.**
+![Perplexity change and layer sensitivity correlations for five models](figures/overview.png)
 
-| WikiText-2 test | FP16 | INT4 | KL only | KL + dynamic cosine | Relative change vs. KL [95% CI] |
+### Primary comparison at matched storage
+
+| Model | Unquantized | INT4 | KL only (B6) | KL + dynamic cosine (B9) | Change [95% CI] |
 |---|---:|---:|---:|---:|---:|
-| GPT-2 | 44.65 | 11,316.19 | 11,170.63 | 11,517.01 | +3.10% [2.47, 3.75] |
-| OPT-125M | 49.52 | 65.07 | 71.85 | 69.79 | −2.86% [−3.04, −2.67] |
+| GPT-2 | 44.650 | 11,316.194 | 11,170.625 | 11,517.008 | +3.10% [+2.47, +3.75] |
+| OPT-125M | 49.516 | 65.071 | 71.846 | 69.794 | -2.86% [-3.04, -2.67] |
+| Qwen2.5-0.5B | 21.304 | 684.592 | 876.868 | 864.228 | -1.44% [-1.97, -0.91] |
+| SmolLM2-360M | 19.410 | 92.868 | 111.155 | 115.524 | +3.93% [+3.62, +4.24] |
+| TinyLLaVA-1.5B | 2.423 | 2.863 | 2.897 | 2.926 | +1.00% [+0.88, +1.13] |
 
-Lower perplexity is better. Each row covers 286,520 predictions, with one calibration seed and paired bootstrap intervals over text blocks. We reduced 6 of 12 MLP output projections to INT3. That shrank the full checkpoint by **2.76% on GPT-2** and **2.74% on OPT** relative to uniform INT4. Both selection policies have the same payload.
+Lower perplexity is better. Each change is 100 × (B9 / B6 − 1). The first four rows use WikiText-2 test data with 286,520–303,786 prediction targets. TinyLLaVA uses 148,486 assistant tokens across 1,024 held-out images. Compare policies within each row. The intervals use 10,000 paired bootstrap samples of blocks or images with calibration seed 2026 fixed. [Seed variation](tables/seeds.csv) · [Layer diagnostics](tables/diagnostics.csv)
 
 > [!WARNING]
-> GPT-2 loses most of its predictive quality when every parameter is quantized. On a 16-block diagnostic, restoring embeddings, normalization and biases reduced PPL from 10,506 to 59.27. We keep the original result visible and track the protected-weight control separately. See [validation notes](docs/validation.md).
+> Uniform INT4 severely degraded GPT-2 and Qwen. In a post hoc GPT-2 control, keeping embeddings, normalization parameters and biases at 16 bits reduced INT4 perplexity to 52.48. B9 then scored 55.03 versus 56.24 for B6. This reversal limits conclusions about similarity.
 
-The right panel compares layer rankings estimated from 512 inputs against single-layer KL on 128 separate inputs. Direct KL is the most consistent predictor across the three models. The cosine, CKA and SVCCA correlations change sign. These correlations measure stability across examples. They cannot establish whether one layer compensates for another. [Raw measurements](tables/diagnostics.csv)
+### Does the effect carry over to other weights?
+
+Each column shows the perplexity change for a separate assignment scope. Negative values favor B9. The 15 comparisons share evaluation data within each model. [Intervals and protected control](paper/results.md)
+
+| Model | MLP output | Full MLP | Attention |
+|---|---:|---:|---:|
+| GPT-2 | +3.10% | +30.84% | +0.51% |
+| OPT-125M | -2.86% | -0.63% | +4.31% |
+| Qwen2.5-0.5B | -1.44% | +19.52% | +7.10% |
+| SmolLM2-360M | +3.93% | +10.32% | +8.39% |
+| TinyLLaVA-1.5B | +1.00% | +1.14% | +0.10% |
+
+Across these scopes B9 lowered perplexity in 3 of 15 comparisons. The GPT-2 attention interval includes zero. On TinyLLaVA, ScienceQA-IMG accuracy went from 50.87% with B6 to 50.27% with B9. Mean POPE accuracy across three categories went from 70.67% to 69.90%. [Task scores](tables/downstream.csv) · [Runtime](tables/runtime.csv) · [Pair interactions](tables/interactions.csv)
 
 ## Quick start
 
@@ -51,16 +68,6 @@ The example prints the six layer indices selected by each policy. To regenerate 
 | Cosine, linear CKA, SVD and [SVCCA](https://arxiv.org/abs/1706.05806) | [metrics.py](src/metrics.py) · [svcca.py](src/svcca.py) | Test alternative definitions of similarity |
 | Shared high-KL examples | [overlap.py](src/overlap.py) | Avoid concentrating risk on the same examples |
 | INT3 and INT4 storage | [packing.py](src/packing.py) | Store eight codes in three or four bytes plus group metadata |
-
-## Experiment coverage
-
-| Model | Decoder layers | Output projection | Evidence in this snapshot |
-|---|---:|---|---|
-| GPT-2 | 12 | `mlp.c_proj` | Full test comparison and diagnostics |
-| OPT-125M | 12 | `fc2` | Full test comparison and diagnostics |
-| SmolLM2-360M | 32 | `mlp.down_proj` | BF16 pilot after FP16 overflow |
-| Qwen2.5-0.5B | 24 | `mlp.down_proj` | Calibration diagnostics |
-| TinyLLaVA-1.5B | 22 | `mlp.down_proj` | Image-conditioned pilot and generation checks |
 
 The [exploratory CPU probe](tables/cpu_probe.csv) uses a single prediction per validation block. Its uncertainty intervals include zero for SVCCA on both models. The shared-risk rule chose the same six layers as KL alone in both runs. The [research notes](docs/reproduction.md#exploratory-policies) describe the separate evaluation protocol.
 

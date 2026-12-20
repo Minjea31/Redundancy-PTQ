@@ -163,6 +163,8 @@ for path in sorted(Path("results").glob("*/full/*")):
                             interaction_nll=c - a - b + rows["B1"]["nll"],
                         )
                     )
+        if scope != "projection":
+            continue
         fig, ax = plt.subplots(figsize=(5.2, 3.4))
         pts = []
         for method in ("B3", "B4", "B5", "B6", "B7", "B8", "B9"):
@@ -208,7 +210,7 @@ if allrows:
 lines = [
     "# Matched-budget comparison",
     "",
-    "Primary contrast is dynamic allocation versus sensitivity alone. Positive values indicate worse perplexity. Intervals are paired resamples of fixed token blocks or images.",
+    "At seed 2026, B9 adds dynamic cosine ranking to KL sensitivity (B6). The primary scope is projection. Full MLP and attention are extensions. The protected GPT-2 run is a post hoc control. Positive values indicate worse perplexity. Intervals are paired resamples of fixed token blocks or images.",
     "",
 ]
 for row in primary:

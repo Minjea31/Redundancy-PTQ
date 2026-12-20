@@ -2,7 +2,7 @@
 
 ## Abstract
 
-We test whether measuring similarity between Transformer blocks helps allocate a fixed budget of low-precision weights. Our selection rule ranks layers using both their individual sensitivity to quantization and their similarity to layers still kept at higher precision. With the same number of INT3 projections, we observe opposing effects on GPT-2 and OPT-125M. Quantizing the full parameter set severely degrades GPT-2, motivating a separate embedding and normalization control. Results are preliminary. The study covers small decoders and one vision-language model.
+We test whether measuring similarity between Transformer blocks helps allocate a fixed budget of low-precision weights. Our selection rule ranks layers using both their individual sensitivity to quantization and their similarity to layers still kept at higher precision. At a fixed INT3 projection count, dynamic cosine ranking reduced perplexity relative to KL alone on two of five models. Extending the intervention to full MLPs yielded one improvement and extending it to attention yielded none. The direction reversed in a post hoc GPT-2 control that protected selected weights. These findings limit the evidence for a general benefit.
 
 ## Motivation and related work
 
@@ -24,9 +24,13 @@ For image experiments we select 1,024 of 2,048 unique candidates and reserve ano
 
 The primary contrast fixes half of the MLP output projections at three bits. We compute the relative change in perplexity from paired differences in summed NLL divided by the number of valid tokens. We resample the evaluation blocks or images 10,000 times and give percentile intervals conditional on a fixed policy. Seed variation is reported separately. Text blocks within one article may be correlated. Intervals do not account for dependence across adjacent blocks or selection across multiple endpoints. Auxiliary pair diagnostics use the excess NLL for simultaneous versus individual interventions.
 
-## Preliminary results
+## Results
 
-The first full WikiText-2 runs at seed 2026 used 286,520 prediction targets each. OPT-125M decreased from 71.85 to 69.79 perplexity at the matched budget, a relative change of −2.86% (95% interval −3.04% to −2.67%). Its uniform INT4 reference scored 65.07. GPT-2 increased from 11,170.63 to 11,517.01 (+3.10%, 95% interval +2.47% to +3.75%). Its uniform INT4 reference scored 11,316.19 against 44.65 in FP16. See [updated estimates](results.md) and [machine-readable results](../tables/primary.csv) for completed contrasts.
+At calibration seed 2026, dynamic allocation reduced perplexity relative to KL alone on OPT-125M (−2.86%) and Qwen2.5-0.5B (−1.44%). Perplexity increased on GPT-2 (+3.10%), SmolLM2-360M (+3.93%) and TinyLLaVA (+1.00%). Uniform INT4 already increased GPT-2 perplexity from 44.65 to 11,316.19 and Qwen perplexity from 21.30 to 684.59. The protected GPT-2 control reduced the INT4 baseline to 52.48 and reversed the relative effect (−2.14%).
+
+When the same rule selected full MLPs, only OPT improved (−0.63%). All five attention estimates were positive, with the GPT-2 interval spanning zero. These comparisons reuse examples across scopes. See [paired intervals](results.md), [seed variation](../tables/seeds.csv) and [all policies](../tables/scores.csv).
+
+For TinyLLaVA, the projection policy answered 1,014 of 2,017 ScienceQA-IMG questions correctly versus 1,026 for KL alone. Mean POPE accuracy across three equally sized categories fell from 70.67% to 69.90%. These [generation results](../tables/downstream.csv) cover one model and one calibration seed.
 
 ## Limitations and follow-up
 

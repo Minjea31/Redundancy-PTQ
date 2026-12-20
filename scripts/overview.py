@@ -34,7 +34,7 @@ def render():
     )
     d = d[["cosine", "cka", "svcca", "svd", "tail_overlap", "kl"]]
     f = pd.read_csv("tables/primary.csv").query('scope == "projection"')
-    fig = plt.figure(figsize=(12.8, 5.1), facecolor="#f7f9fb")
+    fig = plt.figure(figsize=(12.8, 7.6), facecolor="#f7f9fb")
     fig.text(
         0.045,
         0.89,
@@ -57,7 +57,7 @@ def render():
         weight="bold",
         size=13,
     )
-    ax = fig.add_axes([0.14, 0.26, 0.32, 0.335], facecolor="none")
+    ax = fig.add_axes([0.14, 0.21, 0.32, 0.417], facecolor="none")
     bound = max(1, np.ceil(max(f.high.abs().max(), f.low.abs().max()) * 1.25))
     ax.set_xlim(-bound, bound)
     ax.axvline(0, color="#8496a4", ls="--")
@@ -67,7 +67,7 @@ def render():
         ax.scatter(r.delta_pct, i, color=color, s=62)
         ax.text(
             r.delta_pct,
-            i - 0.15,
+            i - 0.19,
             f"{r.delta_pct:+.2f}%",
             ha="center",
             va="bottom",
@@ -79,7 +79,7 @@ def render():
     ax.spines[:].set_visible(False)
     ax.tick_params(length=0, pad=7)
     ax.set_xticks([-bound, 0, bound], [f"−{bound:g}%", "0", f"+{bound:g}%"])
-    ax = fig.add_axes([0.635, 0.26, 0.334, 0.335])
+    ax = fig.add_axes([0.635, 0.21, 0.334, 0.417])
     ax.imshow(
         d,
         aspect="auto",
@@ -116,7 +116,7 @@ def render():
         size=10,
     )
     for ext in ("svg", "pdf", "png"):
-        fig.savefig("figures/overview." + ext, dpi=140)
+        fig.savefig("figures/overview." + ext, dpi=200)
     plt.close(fig)
 
 
