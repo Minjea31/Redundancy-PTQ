@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+old=${TINYLLAVA_ROOT:-$HOME/TinyLLaVA-PruneQuant}
+python=${PTQ_PYTHON:-python3}
+if [[ -z ${PTQ_PYTHON:-} && -x "$HOME/anaconda3/envs/LLAVA/bin/python" ]]; then
+    python="$HOME/anaconda3/envs/LLAVA/bin/python"
+fi
+export PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-4} OPENBLAS_NUM_THREADS=2
+export PYTHONPATH="$PWD/src:$old/scripts:$old/third_party/TinyLLaVA_Factory_legacy"
+exec "$python" -u "$@"

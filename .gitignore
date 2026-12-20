@@ -1,0 +1,18 @@
+# GPU workspaces, local calibration material and runner state
+/results/
+/data/
+/.agents/
+*.safetensors
+*.pt
+*.bin
+*.npz
+*.npy
+*.parquet
+*.log
+.env*
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.DS_Store

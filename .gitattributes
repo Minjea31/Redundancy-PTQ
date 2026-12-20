@@ -1,0 +1,4 @@
+figures/*.svg linguist-generated=true -diff
+figures/*.pdf binary
+figures/*.png binary
+tables/*.tex linguist-generated=true

@@ -1,0 +1,9 @@
+model,scope,split,arm,count,mean,std
+gpt2,projection,held,B6_50,1,13844.952880516272,
+gpt2,projection,held,B9_50,1,14070.391263032889,
+gpt2,projection,test,B6_50,1,11170.625277982575,
+gpt2,projection,test,B9_50,1,11517.007773635787,
+opt125m,projection,held,B6_50,1,77.88188234998314,
+opt125m,projection,held,B9_50,1,75.83947720114372,
+opt125m,projection,test,B6_50,1,71.84611228845698,
+opt125m,projection,test,B9_50,1,69.79382246449323,

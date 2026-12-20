@@ -1,0 +1,9 @@
+# Python 3.10 on Linux. Install a compatible CUDA build of PyTorch first.
+torch==2.1.2
+transformers==4.37.2
+numpy==1.26.4
+safetensors>=0.4.2,<1
+scipy>=1.11,<1.16
+matplotlib>=3.8,<3.11
+pandas>=2.1,<3
+pyarrow>=14,<24

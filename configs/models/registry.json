@@ -1,0 +1,7 @@
+{
+  "gpt2": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+  "opt125m": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+  "smollm2": "f8027fd0eaeea54caa13c31d31b9fdc459c38b49",
+  "qwen2_5": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+  "tinyllava": "TinyLLaVA-1.5B"
+}
