@@ -2,7 +2,7 @@
 
 **Can two Transformer layers safely share a lower precision budget if their outputs look alike?** This repository tests that question by switching selected weight matrices from INT4 to INT3 without retraining.
 
-[Quick start](#quick-start) · [Experiments](docs/reproduction.md) · [한국어 가이드](docs/experiments.ko.md) · [Results](tables/primary.csv) · [Paper draft](paper/draft.md)
+[Quick start](#quick-start) · [Experiments](docs/reproduction.md) · [한국어 가이드](docs/experiments.ko.md) · [한국어 발표 자료 (PDF, 23장)](docs/Redundancy-PTQ.pdf) · [Results](tables/primary.csv) · [Paper draft](paper/draft.md)
 
 ## Results
 
